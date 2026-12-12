@@ -1,0 +1,16 @@
+{$APP_DOMAIN} {
+    root * /srv/public
+    encode zstd gzip
+
+    @blocked path /.env /.git/* /storage/* /vendor/*
+    respond @blocked 404
+
+    php_fastcgi app:9000
+    file_server
+
+    header {
+        -Server
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    }
+}
+

@@ -19,11 +19,15 @@ This model supersedes the original single-owner assumption following the request
 1. Configure menu products, categories, and prices under **Products**. Menu products are not inventory.
 2. Record purchases, corrections, damage, and waste for Bottles, Shawarma Bread, and Burger Buns under **Inventory**.
 3. Create dine-in, takeaway, or delivery orders under **New order**.
-4. Saving an order calculates prices on the server. It does not consume supply inventory because recipe-based consumption has not been requested.
+4. Saving an order calculates prices on the server and transactionally deducts Burger Buns, Shawarma Bread, and the exact Cold Drink bottle variant where applicable.
 5. The saved order opens an 80mm browser-printable receipt. Reprinting has no stock side effects.
-6. Cancelling an order marks paid orders as refunded and does not alter supply inventory.
+6. Cancelling an order marks paid orders as refunded and restores order-linked supply deductions exactly once.
 
-Shop identity, address, contact details, logo, and actual menu data remain configurable inputs and have not been invented.
+Shop address and contact details remain configurable inputs and have not been invented.
+
+## Production deployment
+
+The Docker/Caddy/PostgreSQL production procedure is documented in [DEPLOYMENT.md](DEPLOYMENT.md). Netlify cannot run this Laravel/PHP application directly.
 
 The photographed menu catalog is loaded idempotently with `php artisan db:seed --class=MenuProductSeeder`. Rerunning it will not overwrite prices or names subsequently edited by an owner.
 
