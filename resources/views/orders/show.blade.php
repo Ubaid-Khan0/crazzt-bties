@@ -1,0 +1,13 @@
+<x-layouts.app title="Receipt {{ $order->reference }}">
+    <section class="content-header no-print"><div><span class="eyebrow">Order saved</span><h1>{{ $order->reference }}</h1><p>Printing or reprinting this slip does not change stock.</p></div><div class="receipt-actions"><a class="button ghost" href="{{ route('shop.orders.index') }}">History</a><button class="button primary" type="button" data-print-receipt>Print 80mm slip</button>@if($order->status !== 'cancelled')<form method="POST" action="{{ route('shop.orders.cancel',$order) }}">@csrf<button class="button ghost">Cancel order and restore stock</button></form>@endif</div></section>
+    @if(session('status'))<div class="alert success">{{ session('status') }}</div>@endif
+    <article class="receipt">
+        <img class="receipt-logo" src="{{ asset('images/crazzy-bites-logo.png') }}" alt="Crazzy Bites"><p class="center">ORDER RECEIPT</p><p class="center">{{ $order->reference }}<br>{{ $order->created_at->format('d M Y, h:i A') }}</p>
+        @if($order->status === 'cancelled')<div class="cancelled-stamp">CANCELLED</div>@endif
+        <p>Type: <strong>{{ strtoupper(str_replace('_',' ',$order->type)) }}</strong><br>Served by: {{ $order->creator->name }}
+        @if($order->customer_name)<br>Customer: {{ $order->customer_name }}@endif @if($order->customer_phone)<br>Phone: {{ $order->customer_phone }}@endif @if($order->delivery_address)<br>Address: {{ $order->delivery_address }}@endif</p>
+        <table><thead><tr><th>Item</th><th>Qty</th><th class="right">Amount</th></tr></thead><tbody>@foreach($order->items as $item)<tr><td>{{ $item->product_name }}<br><small>@ PKR {{ number_format($item->unit_price_cents/100,2) }}</small></td><td>{{ $item->quantity }}</td><td class="right">{{ number_format($item->line_total_cents/100,2) }}</td></tr>@endforeach</tbody></table>
+        <table><tr><td>Subtotal</td><td class="right">PKR {{ number_format($order->subtotal_cents/100,2) }}</td></tr>@if($order->discount_cents)<tr><td>Discount</td><td class="right">- {{ number_format($order->discount_cents/100,2) }}</td></tr>@endif @if($order->delivery_fee_cents)<tr><td>Delivery fee</td><td class="right">{{ number_format($order->delivery_fee_cents/100,2) }}</td></tr>@endif<tr class="receipt-total"><td>TOTAL</td><td class="right">PKR {{ number_format($order->total_cents/100,2) }}</td></tr></table>
+        <p>Payment: {{ strtoupper($order->payment_method) }} / {{ strtoupper($order->payment_status) }}@if($order->payment_reference)<br>Payment ref: {{ $order->payment_reference }}@endif @if($order->notes)<br>Notes: {{ $order->notes }}@endif</p><p class="center">Thank you!</p>
+    </article>
+</x-layouts.app>
